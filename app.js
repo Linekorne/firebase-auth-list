@@ -5,6 +5,10 @@ import {
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   signOut
 } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
 import {
@@ -38,8 +42,9 @@ function showMessage(text) {
 
 if (!firebaseConfig.apiKey) {
   signedOutView.hidden = false;
-  el("login-github").disabled = true;
-  el("login-google").disabled = true;
+  for (const button of signedOutView.querySelectorAll("button")) {
+    button.disabled = true;
+  }
   showMessage("Firebase не настроен: заполните firebase-config.js.");
 } else {
   start();
@@ -60,6 +65,7 @@ function start() {
     }
   }
 
+  // Вход через всплывающее окно
   async function login(provider) {
     showMessage("");
     try {
@@ -71,6 +77,44 @@ function start() {
 
   el("login-github").addEventListener("click", () => login(new GithubAuthProvider()));
   el("login-google").addEventListener("click", () => login(new GoogleAuthProvider()));
+
+  // Вход через GitHub без всплывающего окна: уходим на GitHub и возвращаемся обратно
+  el("login-github-redirect").addEventListener("click", () => {
+    showMessage("");
+    signInWithRedirect(auth, new GithubAuthProvider());
+  });
+
+  // После возврата с GitHub забираем результат входа
+  getRedirectResult(auth)
+    .then((result) => {
+      if (result) {
+        const credential = GithubAuthProvider.credentialFromResult(result);
+        console.log("Успешный вход через редирект:", result.user.uid, Boolean(credential?.accessToken));
+      }
+    })
+    .catch((error) => showMessage(describeAuthError(error)));
+
+  // Вход и регистрация по почте и паролю
+  const emailForm = el("email-form");
+  const emailInput = el("email");
+  const passwordInput = el("password");
+
+  async function emailAuth(action) {
+    showMessage("");
+    if (!emailForm.reportValidity()) return;
+    try {
+      await action(auth, emailInput.value.trim(), passwordInput.value);
+      passwordInput.value = "";
+    } catch (error) {
+      showMessage(describeAuthError(error));
+    }
+  }
+
+  emailForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    emailAuth(signInWithEmailAndPassword);
+  });
+  el("register").addEventListener("click", () => emailAuth(createUserWithEmailAndPassword));
 
   el("logout").addEventListener("click", async () => {
     showMessage("");
