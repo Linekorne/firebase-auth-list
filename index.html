@@ -16,13 +16,25 @@
       <p>Войдите, чтобы видеть список и добавлять записи.</p>
       <div class="buttons">
         <button id="login-github" type="button">Войти с помощью GitHub</button>
+        <button id="login-github-redirect" type="button">Войти с помощью GitHub (без всплывающего окна)</button>
         <button id="login-google" type="button">Войти с помощью Google</button>
       </div>
+
+      <form id="email-form">
+        <label for="email">Почта</label>
+        <input id="email" type="email" required autocomplete="email">
+        <label for="password">Пароль (не меньше 6 символов)</label>
+        <input id="password" type="password" minlength="6" required autocomplete="current-password">
+        <div class="buttons">
+          <button type="submit">Войти по почте</button>
+          <button id="register" type="button">Зарегистрироваться</button>
+        </div>
+      </form>
     </section>
 
     <section id="signed-in" hidden>
       <div class="user">
-        <span>Вы вошли как <strong id="user-name"></strong></span>
+        <span>Привет, <strong id="user-name"></strong>!</span>
         <button id="logout" type="button">Выйти</button>
       </div>
 
